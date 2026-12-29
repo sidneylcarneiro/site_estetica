@@ -114,7 +114,7 @@ npx serve .
 | Item | Onde |
 |---|---|
 | Número do WhatsApp | `WHATSAPP_PHONE` em `src/scripts/whatsapp.js` + `href` estáticos do `index.html` (buscar `wa.me/5511999998888`) |
-| Domínio | `canonical`, `og:url`, `og:image`, JSON-LD (`https://lumierestetica.com.br`) |
+| Domínio | já aponta para `https://sidneylcarneiro.github.io/site_estetica/` em `canonical`, `og:url`, `og:image`/`twitter:image` e JSON-LD (`@id`, `url`, `image`) — troque se usar domínio próprio |
 | Endereço, horários, e-mail | seção `#contato`, rodapé e JSON-LD |
 | Depoimentos | seção `#depoimentos` |
 | Redes sociais | `href` dos ícones do rodapé (hoje apontam para as home pages das plataformas) |
