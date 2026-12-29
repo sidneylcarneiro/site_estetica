@@ -1,0 +1,81 @@
+# Regras de Arquitetura e Desenvolvimento — Lumière Estética Avançada
+
+## 1. ESTRUTURA DO PROJETO
+```
+lp-clinica-estetica/
+├── .github/
+│   └── workflows/deploy.yml   # Deploy automático GitHub Pages
+├── .gitignore
+├── .clinerules                # Este arquivo
+├── README.md
+├── index.html                 # Ponto de entrada único (HTML semântico + SEO)
+└── src/
+    ├── assets/
+    │   ├── images/            # Somente .webp (hero-clinica, ambiente-clinica, og-image)
+    │   └── icons/             # favicon.svg
+    ├── styles/
+    │   └── main.css           # Design tokens, reset, layout e componentes
+    └── scripts/
+        ├── main.js            # Orquestração (ES Module, ponto de entrada)
+        ├── navigation.js      # Drawer mobile, header no scroll, seção ativa
+        ├── faq.js             # Acordeão acessível
+        └── whatsapp.js        # URLs wa.me + validação do formulário
+```
+
+## 2. DESIGN TOKENS (PALETA DE CORES)
+- Fundo principal: `#FAF8F5` (off-white / areia suave)
+- Superfícies/cards: `#FFFFFF` com borda sutil `#EAE4DC`
+- Texto principal: `#2C2623` (grafite quente)
+- Texto secundário: `#6E655F`
+- Destaque (CTA): `#8C6D53` · hover `#735842` · tint `#F2EBE2`
+- Verde WhatsApp: `#1F7A4C` · hover `#19653F`
+- Fontes: Playfair Display (títulos) + Plus Jakarta Sans (texto)
+
+## 3. CÓDIGO LIMPO
+- ZERO JavaScript inline (`onclick="..."`, `<script>` sem `src`) e ZERO CSS inline (`style="..."`)
+- Estado visual controlado apenas por classes CSS (`.is-open`, `.is-scrolled`, `.is-visible`)
+- HTML/CSS/JS separados; semântica HTML5 (`header`, `nav`, `main`, `section`, `figure`, `footer`)
+- Mobile-first real: projetar para 360px–430px e escalar para 768px e 1024px+
+- Acessibilidade: `aria-*` coerentes, `alt` descritivo, foco visível, `aria-live` no status do formulário
+
+## 4. SEGURANÇA FRONT-END
+- XSS: NUNCA `innerHTML`/`insertAdjacentHTML`/`document.write`; usar `textContent` e `encodeURIComponent`
+- Links externos: `target="_blank"` + `rel="noopener noreferrer"` (obrigatório)
+- Formulário: `required`, `pattern`, `maxlength`, honeypot off-screen (`aria-hidden` + `tabindex="-1"`), validação em JS
+- CSP no `<head>` sem `'unsafe-inline'` (`script-src 'self'`, `style-src 'self' https://fonts.googleapis.com`)
+- Segredos/chaves nunca no repositório (ex.: chaves Web3Forms ficam fora do versionamento)
+
+## 5. PERFORMANCE E SEO
+- Imagens: apenas `.webp`, com `width`, `height`, `alt`, `loading` (`eager` + `fetchpriority="high"` só no hero; `lazy` no resto)
+- Sem compilador CSS em runtime (sem Tailwind CDN): o CSS é estático e render-blocking mínimo
+- SEO: `title`, `meta description`, `canonical`, Open Graph, Twitter Card, JSON-LD `HealthAndBeautyBusiness`
+- JS: ES Modules (`type="module"`, defer implícito), um único ponto de entrada
+
+## 6. RESPONSIVIDADE
+- Breakpoints: mobile 360–767 · tablet 768–1023 · desktop 1024+
+- Grids flexíveis, `clamp()` para tipografia e espaçamentos, imagens com `aspect-ratio`
+
+## 7. GIT E VERSIONAMENTO
+- Conventional Commits, commits atômicos (uma mudança lógica por commit)
+- Nomenclatura: kebab-case em arquivos, camelCase em JS, BEM simplificado no CSS
+
+## 8. ESTILOS
+- CSS próprio orientado a tokens (`:root` com variáveis) + componentes reutilizáveis (`.btn`, `.card`, `.section`)
+- Animações sutis (transições de 200–320ms) e `prefers-reduced-motion` respeitado
+- `visibility` nunca deve ser interpolada em transições quando o elemento precisa receber foco imediato (usar `visibility 0s linear <delay>`)
+
+## 9. INTEGRAÇÕES
+- WhatsApp: `https://wa.me/<numero somente dígitos>?text=<mensagem com encodeURIComponent>`
+- Links estáticos já codificados no HTML (funciona sem JS) e reescritos pelo módulo `whatsapp.js` conforme `data-procedure`
+- Formulário → abre o WhatsApp com a mensagem montada (opcionalmente trocável por Web3Forms/Formspree)
+
+## 10. VALIDAÇÕES OBRIGATÓRIAS FINAIS
+- [ ] HTML sem CSS/JS inline e com tags balanceadas
+- [ ] Links externos com `rel="noopener noreferrer"`
+- [ ] Imagens com `alt`, `width`, `height` e `loading` corretos
+- [ ] Contraste WCAG AA mínimo (texto secundário `#6E655F` sobre `#FAF8F5`/`#FFFFFF`)
+- [ ] Mobile 360px sem rolagem horizontal
+- [ ] IDs únicos; `aria-controls`, `aria-labelledby` e `label for` apontando para IDs existentes
+- [ ] Nenhum `innerHTML` nos scripts; mensagens sanitizadas
+- [ ] JSON-LD válido (`application/ld+json`) e CSP sem `'unsafe-inline'`
+- [ ] Renderização conferida em navegador (console sem erros de CSP/JS)
